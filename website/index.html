@@ -10,7 +10,7 @@
 <script defer src="landscape.js"></script>
 <script defer src="app.js"></script>
 </head>
-<body>
+<body id="top">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
@@ -21,14 +21,14 @@
 </svg>
 <header><div class="wrap bar">
 <a href="#top" class="brand"><img src="bot.svg" width="42" height="42" alt="">AJ-MCP</a>
-<nav id="nav"><a href="#features" data-t="features"></a><a href="#start" data-t="start"></a><a href="https://mcp.ajaxjs.com/" data-t="docs"></a><a href="https://github.com/lightweight-component/aj-mcp/tree/master/aj-mcp-2026/sample" data-t="samples"></a></nav>
+<nav id="nav"><a href="#features" data-t="features"></a><a href="#start" data-t="start"></a><a href="docs/index.html" data-t="docs"></a><a href="https://github.com/lightweight-component/aj-mcp/tree/master/aj-mcp-2026/sample" data-t="samples"></a></nav>
 <div class="tools">
 <label><svg><use href="#globe"/></svg><span id="locale"></span><svg class="small" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
 <select aria-label="Language"><option value="zh-CN">简体中文</option><option value="zh-TW">正體中文</option><option value="en">English</option></select></label>
 <button id="theme"><svg><use href="#moon"/></svg></button>
 <button id="toggle" aria-controls="nav" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 </div></div></header>
-<main id="top">
+<main>
 <section class="hero">
 <canvas id="world" aria-hidden="true"></canvas>
 <div class="wrap"><div class="intro">
