@@ -1,0 +1,660 @@
+
+
+
+
+
+
+<!doctype html>
+<html lang="zh-CN" data-site="aj-mcp" data-root="../" data-page="client/async">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>同步和异步调用 · AJ-MCP</title>
+  <meta name="description" content="使用 Java 8 开发 MCP 服务端和客户端，从订单示例入手，了解 2026 版和旧版接入。 call 等到结果返回，callAsync 立即交回一个 Future。需要自己管理请求 ID 和完整响应时，使用 request 配合 exchange。">
+  <meta name="keywords" content="AJ-MCP, Java 8, MCP 2026, 客户端, 服务端, Spring Boot, AJ-MCP, 同步和异步调用">
+  <link rel="icon" href="../assets/favicon.ico">
+  
+  <script src="../site.js"></script>
+  <script defer src="../navigation.js"></script>
+  <script defer src="../search.js"></script>
+  <script src="../highlight.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js"></script>
+  <style>
+    
+    @font-face {
+      font-family: DaxOT;
+      src: url("../fonts/daxot/DaxWeb.woff2") format("woff2");
+      font-weight: 400;
+      font-display: swap;
+      unicode-range: U+0020-007E, U+00A0-024F, U+1E00-1EFF;
+    }
+    
+    @font-face {
+      font-family: DaxOT;
+      src: url("../fonts/daxot/DaxWeb-Bold.woff2") format("woff2");
+      font-weight: 700;
+      font-display: swap;
+      unicode-range: U+0020-007E, U+00A0-024F, U+1E00-1EFF;
+    }
+    
+    .article{font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;color:#334155;overflow-wrap:anywhere}
+.article h1,.article h2,.article h3{line-height:1.4;color:#162338;margin:1.5em 0 .65em}
+.article h1{font-size:1.95em;margin-top:.5em}
+.article h2{font-size:1.32em}
+.article a{color:#12695e}
+.article img{max-width:100%}
+.article blockquote{margin:1.4em 0;background:#eff8f5;border-left:3px solid #289983;padding:1px 18px}
+.article pre{background:#f6f8fa;color:#24292f;padding:18px;overflow:auto;border-radius:8px}
+[data-theme=dark] .article pre{background:#0d1117;color:#e6edf3}
+.article pre code.hljs{padding:0;background:transparent;overflow:visible}
+.article code{font:14px/1.65 Consolas,monospace}
+.article :not(pre)>code{background:#eef2f6;padding:3px 5px;border-radius:4px}
+.article table{border-collapse:collapse;display:block;overflow:auto}
+.article th,.article td{border:1px solid #dbe1e8;padding:8px 14px;text-align:left}
+.article th{background:#f6f8fb}
+
+*{box-sizing:border-box}
+:root{--ink:#172c40;--muted:#546b80;--accent:#1d63c5;--line:#dce5eb;--tint:#e5efff}
+html{scrollbar-width:thin;scrollbar-color:#9aaabd transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:999px;background:#9aaabd padding-box}
+::-webkit-scrollbar-thumb:hover{background:#6f849c padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+body{margin:0;color:var(--ink);font:15px/1.65 DaxOT,system-ui,"Microsoft YaHei",sans-serif}
+.article{font-family:inherit}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{color:var(--accent)}
+.wrap{max-width:1360px;margin:auto;padding:0 4vw;display:flex}
+.mast{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:1}
+.mast .wrap{align-items:center;gap:5vw;height:68px;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:720;letter-spacing:-.6px}
+.brand b{background:var(--ink);color:#fff;border-radius:9px;padding:3px 8px;font-size:18px}
+.mast nav{display:flex;overflow:auto;gap:26px;color:var(--muted);font-size:14px}
+.mast nav a{padding:20px 0 17px;border-bottom:3px solid transparent}
+.mast [aria-current]{color:var(--accent);border-color:currentColor}
+#theme-toggle{flex:none;margin-left:auto;display:grid;place-items:center;width:36px;height:36px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:50%;cursor:pointer}
+#theme-toggle:hover{background:var(--tint);color:var(--accent)}
+#theme-toggle svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+:root:not([data-theme=dark]) .sun,[data-theme=dark] .moon{display:none}
+:root[data-theme=dark]{color-scheme:dark;scrollbar-color:#586b82 transparent;--ink:#e3edf7;--muted:#afc0d2;--accent:#86baff;--line:#303d4c;--tint:#193655}
+[data-theme=dark] :is(body,.mast){background:#111923}
+[data-theme=dark] .brand b{background:#2f526a}
+[data-theme=dark] .overview{background:linear-gradient(120deg,#162f51,#1b2a40)}
+[data-theme=dark] :is(.article,.article h1,.article h2,.article h3){color:var(--ink)}
+[data-theme=dark] .article a{color:var(--accent)}
+[data-theme=dark] :is(.article th,.article td){border-color:var(--line)}
+[data-theme=dark] :is(.article th,.article :not(pre)>code,.entries a:hover,.catalog li>a:hover){background:#213042}
+[data-theme=dark] ::-webkit-scrollbar-thumb{background:#586b82 padding-box}
+[data-theme=dark] ::-webkit-scrollbar-thumb:hover{background:#8297b0 padding-box}
+[data-theme=dark] .article blockquote{background:var(--tint);border-color:var(--accent)}
+aside{width:260px;flex:none;position:sticky;top:69px;height:calc(100dvh - 69px);overflow:auto;border-right:1px solid var(--line);padding:34px 20px 32px 0;font-size:14px}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+summary::marker{color:#7b94a8}
+.catalog>summary{margin:0 0 16px 8px}
+.catalog ul{list-style:none;margin:0;padding:0}
+.catalog ul ul{margin:3px 0 4px 13px;padding-left:9px;border-left:1px solid var(--line)}
+.catalog li>a,.catalog li summary{display:block;padding:7px 10px;border-radius:6px;overflow-wrap:anywhere}
+.catalog li summary{display:list-item;list-style-position:inside}
+.catalog li>a{color:var(--muted)}
+.catalog li>a:hover{background:#f3f7fa}
+.catalog a[aria-current]{background:var(--tint);color:var(--accent);font-weight:650}
+main{min-width:0;width:100%;max-width:950px;padding:36px 0 72px clamp(30px,5vw,84px)}
+main[tabindex="-1"]:focus{outline:none}
+main [id]{scroll-margin-top:88px}
+.crumbs,small,.overview p{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.article a{text-decoration:underline;text-underline-offset:3px}
+.article h2{border-bottom:1px solid var(--line);padding-bottom:.45em}
+.pager,.entries a{display:flex;justify-content:space-between;align-items:center;gap:20px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+.pager{margin-top:50px;border-top:1px solid var(--line);padding-top:24px}
+.pager .next{margin-left:auto;text-align:right}
+small{display:block;font-weight:400;margin:3px 0}
+.overview{padding:28px 32px;background:linear-gradient(120deg,#eaf3ff,#f1f5fa);border-radius:12px}
+.overview h1{margin:8px 0;font-size:32px}
+.overview p{margin:0}
+.overview .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.09em}
+.entries{list-style:none;margin:18px 0;padding:0}
+.entries a{padding:16px;border-bottom:1px solid var(--line);font-size:17px}
+.entries a:hover{background:#f6fafb}
+#menu-toggle,#mobile-menu:not([open]){display:none}
+@media(max-width:800px){
+  .mast .wrap{height:60px;gap:12px}
+  .mast nav,.drawer-ready aside{display:none}
+  .drawer-ready #menu-toggle,#mobile-menu button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;color:inherit;background:transparent;cursor:pointer}
+  #menu-toggle{margin-left:-9px}
+  #menu-toggle svg,#mobile-menu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.8}
+  #mobile-menu{box-sizing:border-box;margin:0;padding:0 16px 32px;width:min(86vw,340px);height:100vh;height:100dvh;max-height:none;max-width:none;border:none;color:var(--ink);background:#fff;overscroll-behavior:contain}
+  [data-theme=dark] #mobile-menu{background:#111923}
+  #mobile-menu::backdrop{background:rgb(8 18 32 / 48%)}
+  html:has(#mobile-menu[open]){overflow:hidden}
+  .drawer-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;height:60px;margin-bottom:12px;border-bottom:1px solid var(--line);background:inherit;color:var(--accent);font-weight:600}
+  .drawer-head a,#mobile-menu .catalog a,#mobile-menu summary{padding:10px;min-height:44px;display:block}
+  #mobile-menu summary{display:list-item;list-style-position:inside}
+  #mobile-menu .catalog{font-size:15px}
+  .columns{display:block}
+  aside{position:static;width:100%;height:auto;max-height:34dvh;border-right:none;border-bottom:1px solid var(--line);padding:12px 0}
+  .catalog>summary{margin:0}
+  main{padding:22px 0 50px}
+  .overview{padding:20px}
+}
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+  #mobile-menu[open]{animation:drawer-in .2s ease-out}
+}
+@keyframes drawer-in{from{transform:translateX(-100%)}}
+
+.languages{margin-left:auto;position:relative;flex:none;font-size:14px}
+.languages + #theme-toggle{margin-left:0}
+.mast .wrap:has(.languages){gap:clamp(12px,2vw,28px)}
+.languages summary{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:36px}
+.languages summary::-webkit-details-marker{display:none}
+.languages svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.6;fill:none}
+.languages div{position:absolute;top:100%;right:0;background:#fff;border:1px solid var(--line);box-shadow:0 6px 20px #0002;padding:5px;border-radius:10px}
+[data-theme=dark] .languages div{background:#172331}
+.languages a{display:block;padding:9px 16px;border-radius:6px}
+.languages a:hover,.languages a[aria-current],.translation-note{background:var(--tint);color:var(--accent)}
+.translation-note{padding:12px 16px;border-radius:8px}
+@media(max-width:800px){.languages span{display:none}}
+
+.brand img{max-width:100px;max-height:39px;object-fit:contain}
+.brand small{display:block;font-size:12px;letter-spacing:0;margin:0;line-height:1.2}
+.site-description{margin-left:0;max-width:min(34vw,460px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mobile-menu nav[data-custom]{display:flex;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);color:var(--accent)}
+.brand,.brand span,.manual-mark{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){.brand small,.site-description{display:none}.brand img{max-width:56px}.brand{font-size:18px}}
+
+.doc-search{margin:0 0 20px;font-size:14px}
+.doc-search label{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:text}
+.doc-search label:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+.doc-search svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.doc-search input{border:none;outline:none;min-width:0;flex:1;background:transparent;color:var(--ink);font:inherit}
+.doc-search kbd{font:12px system-ui;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.doc-search input:focus+kbd,.doc-search input:not(:placeholder-shown)+kbd,.doc-search.active+.catalog{display:none}
+.doc-search ol{margin:0;padding:0;list-style:none}
+.doc-search [role=status]:not(:empty){margin:12px 0;color:var(--muted)}
+.doc-search a{display:block;padding:12px 6px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.doc-search a:hover,.doc-search a:focus{background:var(--tint)}
+.doc-search small{display:block;color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px}
+.doc-search mark{background:#ffdf87;color:#322606;border-radius:2px}
+.article [id]{scroll-margin-top:88px}
+@media(max-width:800px){.doc-search{margin:14px 0}.doc-search kbd{display:none}.doc-search input{font-size:16px}}
+
+
+    :root { --accent: #1d63c5 }
+    
+  </style>
+</head>
+<body id="top">
+  
+  <header class="mast">
+    <div class="wrap">
+      <button id="menu-toggle" type="button" aria-label="打开文档目录" aria-controls="mobile-menu" aria-haspopup="dialog" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+      </button>
+      
+      <a class="brand" href="../index.html">
+        
+        <span>AJ-MCP</span>
+      </a>
+      
+      <small class="site-description">使用 Java 8 开发 MCP 服务端和客户端，从订单示例入手，了解 2026 版和旧版接入。</small>
+      
+      <details class="languages">
+        <summary aria-label="切换语言" title="切换语言">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+          <span>zh-CN</span>
+        </summary>
+        <div>
+          
+          <a lang="zh-CN" hreflang="zh-CN" href="../client/async.html" aria-current="true">简体中文</a>
+          
+          <a lang="en" hreflang="en" href="../en/client/async.html">English</a>
+          
+        </div>
+      </details>
+      
+      <button id="theme-toggle" type="button" aria-label="切换到暗黑模式" data-dark="切换到暗黑模式" data-light="切换到浅色模式">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </div>
+  </header>
+  
+  <dialog id="mobile-menu" aria-label="文档导航">
+    <div class="drawer-head">
+      <a href="../index.html">文档首页</a>
+      <button type="button" autofocus aria-label="关闭文档目录">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </div>
+  </dialog>
+  <div class="wrap columns">
+    <aside>
+      <div class="search-panel"><div class="doc-search" role="search" data-index="../search/zh-CN.js"
+     data-root="../" data-loading="正在加载…" data-empty="未找到相关章节" data-error="搜索索引加载失败，请重试。">
+  <label>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" autocomplete="off" maxlength="200" placeholder="搜索文档" aria-label="搜索文档" aria-keyshortcuts="Control+k Meta+k">
+    <kbd>Ctrl K</kbd>
+  </label>
+  <div role="status"></div>
+  <ol></ol>
+</div>
+
+      <details class="catalog" data-folder="/" open>
+        <summary>文档目录</summary>
+        <nav aria-label="文档树">
+<ul>
+  
+  <li>
+    
+    <a href="../overview.html">AJ-MCP 开发指南</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../quick-start.html">第一次调用 MCP 工具</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../introduction.html">用一笔订单认识 MCP</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../version-selection.html">选择 SDK 版本</a>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/server">
+      <summary>2026 服务端</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../server/start.html">创建第一个服务端</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/tools.html">注册一个工具</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/results.html">工具参数与返回结果</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/resources.html">通过 URI 提供资源</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/prompts.html">提供可复用的提示词</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/completion.html">为参数提供自动补全</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/context.html">在处理函数里读请求和身份</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../server/spring.html">在 Spring Boot 中注册工具</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/client">
+      <summary>2026 客户端</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../client/connect.html">创建 Java 客户端</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../client/tools.html">发现服务并调用工具</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../client/content.html">读取资源与获取提示词</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../client/async.html" aria-current="page">同步和异步调用</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../client/paging.html">分页、超时和取消</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/transport">
+      <summary>传输与认证</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../transport/stdio.html">用 STDIO 启动子进程</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../transport/http.html">理解 HTTP 请求与响应</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../transport/auth.html">HTTP 请求头与身份认证</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/advanced">
+      <summary>进阶用法</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../advanced/stateless.html">无状态请求还需要连接吗？</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../advanced/schema.html">如何校验工具参数</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../advanced/progress.html">接收进度和日志</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../advanced/subscriptions.html">订阅工具列表变更</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../advanced/rounds.html">多轮交互与补充输入</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../advanced/state.html">保护跨轮次的业务状态</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../advanced/extensions.html">覆盖内置方法</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/examples">
+      <summary>订单示例</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../examples/run.html">改端口和订单号</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../examples/order.html">查到订单和查不到订单</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../examples/service.html">把查询交给已有的 Service</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/reference">
+      <summary>开发参考</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../reference/maven.html">Maven 依赖与本地安装</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../reference/defaults.html">超时、队列和消息限制</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../reference/errors.html">如何判断失败原因</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../reference/architecture.html">跟踪一次工具调用</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../reference/scope.html">接入前检查支持范围</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <details open data-folder="aj-mcp/legacy">
+      <summary>旧版 SDK</summary>
+      
+<ul>
+  
+  <li>
+    
+    <a href="../legacy/start.html">旧版 SDK 快速开始</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/client.html">旧版 Java 客户端</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/initialize.html">初始化、通知与反向请求</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/server.html">扫描并启动旧版服务端</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/tools.html">用注解发布工具</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/content.html">旧版资源与提示词</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/stdio.html">旧版 STDIO 子进程</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/http.html">旧版 HTTP 与 SSE</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../legacy/examples.html">按场景找旧版示例</a>
+    
+  </li>
+  
+</ul>
+
+    </details>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../migration.html">从旧版迁移到 2026</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../faq.html">常见问题</a>
+    
+  </li>
+  
+  <li>
+    
+    <a href="../source.html">源码、测试和反馈</a>
+    
+  </li>
+  
+</ul>
+</nav>
+      </details>
+      </div>
+    </aside>
+    <main tabindex="-1">
+      
+      
+      <div class="crumbs"><a href="../index.html">文档首页</a> / 2026 客户端</div>
+      
+      <article class="article" lang="zh-CN">
+        
+        <h1 id="search-同步和异步调用">同步和异步调用</h1>
+<p><code>call</code> 等到结果返回，<code>callAsync</code> 立即交回一个 Future。需要自己管理请求 ID 和完整响应时，使用 <code>request</code> 配合 <code>exchange</code>。</p>
+<h2 id="search-示例">示例</h2>
+<pre><code class="language-java">client.listTools();
+Map&lt;String, Object&gt; params = new LinkedHashMap&lt;&gt;();
+params.put(&quot;name&quot;, &quot;echo&quot;);
+params.put(&quot;arguments&quot;, Collections.singletonMap(&quot;text&quot;, &quot;hello&quot;));
+CompletableFuture&lt;McpResult&gt; task = client.callAsync(&quot;tools/call&quot;, params, 3000);
+System.out.println(task.join().toMap());
+</code></pre>
+<h2 id="search-等待与异常">等待与异常</h2>
+<p>片段放在已打开的客户端作用域中。等待完成后再关闭客户端。<code>join()</code> 失败时检查 <code>CompletionException</code> 的原因。耗时回调用 <code>thenApplyAsync</code> 并指定业务线程池。</p>
+<p><a href="../reference/errors.html">如何判断失败原因</a></p>
+
+      </article>
+      <nav class="pager" aria-label="翻页">
+        <a href="../client/content.html"><small>← 上一篇</small>读取资源与获取提示词</a>
+        <a class="next" href="../client/paging.html"><small>下一篇 →</small>分页、超时和取消</a>
+      </nav>
+      
+      
+    </main>
+  </div>
+  
+  
+</body>
+</html>
+

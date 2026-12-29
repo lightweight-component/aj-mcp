@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJ-MCP · Java MCP SDK 2026</title>
+<meta name="description" content="AJ-MCP 2026 · A lightweight Java 8 MCP SDK for clients and servers.">
+<link rel="icon" href="bot.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="landscape.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.2c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.1 11.1 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.23c0 .31.21.68.79.56A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a href="#top" class="brand"><img src="bot.svg" width="42" height="42" alt="">AJ-MCP</a>
+<nav id="nav"><a href="#features" data-t="features"></a><a href="#start" data-t="start"></a><a href="https://mcp.ajaxjs.com/" data-t="docs"></a><a href="https://github.com/lightweight-component/aj-mcp/tree/master/aj-mcp-2026/sample" data-t="samples"></a></nav>
+<div class="tools">
+<label><svg><use href="#globe"/></svg><span id="locale"></span><svg class="small" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+<select aria-label="Language"><option value="zh-CN">简体中文</option><option value="zh-TW">正體中文</option><option value="en">English</option></select></label>
+<button id="theme"><svg><use href="#moon"/></svg></button>
+<button id="toggle" aria-controls="nav" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+</div></div></header>
+<main id="top">
+<section class="hero">
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="wrap"><div class="intro">
+<div class="badge"><i></i>MCP 2026-07-28</div>
+<h1 aria-label="AJ-MCP"><canvas id="word" width="53" height="10">AJ-MCP</canvas></h1>
+<h2 data-t="heading"></h2>
+<p data-t="desc"></p>
+<div class="actions"><a href="#start" class="btn primary"><span data-t="start"></span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+<a class="btn" href="https://github.com/lightweight-component/aj-mcp"><svg><use href="#git"/></svg>GitHub</a></div>
+</div></div>
+</section>
+<section id="features" class="wrap">
+<article><canvas width="24" height="24"></canvas><h3 data-t="java"></h3><p data-t="javaDesc"></p></article>
+<article><canvas width="24" height="24"></canvas><h3 data-t="http"></h3><p data-t="httpDesc"></p></article>
+<article><canvas width="24" height="24"></canvas><h3 data-t="trans"></h3><p data-t="transDesc"></p></article>
+</section>
+<section id="start"><div class="wrap setup"><div>
+<b>AJ-MCP / 2026</b><h2 data-t="try"></h2><p data-t="run"></p>
+<a class="link" href="https://github.com/lightweight-component/aj-mcp/tree/master/aj-mcp-2026/sample"><span data-t="sampleLink"></span> ↗</a></div>
+<div class="terminal"><div class="tabs"><button data-t="build"></button><button data-t="server"></button><button data-t="client"></button><button id="clip"><svg><use href="#copy"/></svg></button></div>
+<pre><code></code></pre><p id="hint" aria-live="polite"></p></div>
+</div></section>
+</main>
+<footer class="wrap"><span>AJ-MCP · GPL-3.0</span><a href="https://github.com/lightweight-component/aj-mcp#readme" data-t="old"></a><a href="https://github.com/lightweight-component/aj-mcp/issues">GitHub Issues ↗</a></footer>
+</body></html>
